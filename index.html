@@ -1282,5 +1282,66 @@
   window.__amieeAutoRefreshTimer = setInterval(() => sync('Tự động cập nhật Live (1 phút/lần)', true), TICK);
 })();
 </script>
+  <script>
+(function() {
+  const style = document.createElement('style');
+  style.textContent = `
+    .num-wrap { position: relative; display: inline-flex; align-items: center; }
+    .num-wrap input[type="number"] { width: 100% !important; padding-right: 28px !important; }
+    .num-clear-btn {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%;
+      background: rgba(216, 27, 96, 0.16); color: var(--accent);
+      font-size: 11px; font-weight: 700; line-height: 1;
+      display: none; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .num-clear-btn.show { display: inline-flex; }
+  `;
+  document.head.appendChild(style);
+
+  function setupClearButtons() {
+    document.querySelectorAll('input[type="number"]').forEach(inp => {
+      if (inp.dataset.hasClear) return;
+      inp.dataset.hasClear = '1';
+
+      const wrap = document.createElement('span');
+      wrap.className = 'num-wrap';
+      wrap.style.width = inp.style.width || (inp.closest('.form-group') ? '100%' : 'auto');
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'num-clear-btn';
+      btn.textContent = '✕';
+      btn.tabIndex = -1;
+      wrap.appendChild(btn);
+
+      const toggle = () => btn.classList.toggle('show', inp.value !== '');
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        inp.value = '';
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        toggle();
+        inp.focus();
+      });
+      inp.addEventListener('input', toggle);
+      inp.addEventListener('focus', toggle);
+      toggle();
+    });
+  }
+
+  setupClearButtons();
+  document.addEventListener('click', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.num-wrap').forEach(w => {
+        const inp = w.querySelector('input');
+        const btn = w.querySelector('.num-clear-btn');
+        if (inp && btn) btn.classList.toggle('show', inp.value !== '');
+      });
+    }, 50);
+  });
+})();
+</script>
 </body>
 </html>
