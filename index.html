@@ -8,28 +8,26 @@
 <meta name="apple-mobile-web-app-title" content="Amiee Finance" />
 <title>Sổ Tài Chính Cá Nhân - Amiee</title>
 <style>
-  /* CHẾ ĐỘ TỐI: HỒNG ĐẬM HOA HỒNG + TRONG SUỐT */
+  /* CHẾ ĐỘ TỐI: TÍM OMBRE + TRONG SUỐT */
   :root {
-    --bg: radial-gradient(circle at top left, #3b0a22 0%, #240615 48%, #16030c 100%);
-    --bg-solid: #1f0512;
-    --card: rgba(66, 14, 39, 0.58);
-    --card-2: rgba(92, 20, 55, 0.52);
-    --header-bg: linear-gradient(135deg, rgba(78, 16, 46, 0.72), rgba(48, 9, 28, 0.68));
-    --border: rgba(255, 105, 180, 0.36);
-    --accent: #ff5ca8;
-    --accent-dim: #e03e88;
-    --btn-secondary: #d63384;
-    --text: #fff0f6;
-    --muted: #f8bbd0;
+    --bg: linear-gradient(135deg, #2b1055 0%, #4b1d7a 42%, #1d0b38 78%, #110524 100%);
+    --bg-solid: #1b0a33;
+    --card: rgba(54, 22, 99, 0.56);
+    --card-2: rgba(78, 34, 138, 0.5);
+    --header-bg: linear-gradient(135deg, rgba(84, 34, 145, 0.72), rgba(38, 14, 74, 0.68));
+    --border: rgba(216, 140, 255, 0.36);
+    --accent: #e879f9;
+    --accent-dim: #c026d3;
+    --btn-secondary: #a855f7;
+    --text: #faf5ff;
+    --muted: #e9d5ff;
     --green: #34d399;
     --red: #fb7185;
-    --input-border: rgba(255, 143, 196, 0.32);
-    --modal-bg: rgba(46, 10, 28, 0.92);
-    --status-bg: rgba(66, 14, 39, 0.62);
-    --row-border: rgba(255, 182, 213, 0.16);
+    --input-border: rgba(216, 180, 254, 0.32);
+    --modal-bg: rgba(34, 13, 66, 0.92);
+    --status-bg: rgba(54, 22, 99, 0.62);
+    --row-border: rgba(233, 213, 255, 0.16);
     --stat-color: #ffffff;
-    --neon-glow: 0 0 18px 3px rgba(255, 20, 147, 0.9), inset 0 0 10px rgba(255, 105, 180, 0.35);
-    --neon-border: #ff2a9d;
   }
 
   /* CHẾ ĐỘ SÁNG (MẶC ĐỊNH): HỒNG BABY / HỒNG PHẤN NHẸ NHÀNG + TRONG SUỐT */
@@ -594,7 +592,7 @@
     const isLight = state.theme !== 'dark';
     document.body.classList.toggle('theme-light', isLight);
     const btn = document.getElementById('btnToggleTheme');
-    if (btn) btn.textContent = isLight ? '🌸 Sáng (Hồng phấn)' : '🌹 Tối (Hoa hồng)';
+    if (btn) btn.textContent = isLight ? '🌸 Sáng (Hồng phấn)' : '🔮 Tối (Tím Ombre)';
   }
 
   function toVnd(amount, currency) {
