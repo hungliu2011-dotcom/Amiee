@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Amiee Finance" />
+<title>Sổ Tài Chính Cá Nhân - Amiee</title>
+<style>
+  /* CHẾ ĐỘ TỐI: HỒNG ĐẬM HOA HỒNG + TRONG SUỐT */
+  :root {
+    --bg: radial-gradient(circle at top left, #3b0a22 0%, #240615 48%, #16030c 100%);
+    --bg-solid: #1f0512;
+    --card: rgba(66, 14, 39, 0.58);
+    --card-2: rgba(92, 20, 55, 0.52);
+    --header-bg: linear-gradient(135deg, rgba(78, 16, 46, 0.72), rgba(48, 9, 28, 0.68));
+    --border: rgba(255, 105, 180, 0.36);
+    --accent: #ff5ca8;
+    --accent-dim: #e03e88;
+    --btn-secondary: #d63384;
+    --text: #fff0f6;
+    --muted: #f8bbd0;
+    --green: #34d399;
+    --red: #fb7185;
+    --input-border: rgba(255, 143, 196, 0.32);
+    --modal-bg: rgba(46, 10, 28, 0.92);
+    --status-bg: rgba(66, 14, 39, 0.62);
+    --row-border: rgba(255, 182, 213, 0.16);
+    --stat-color: #ffffff;
+    --neon-glow: 0 0 18px 3px rgba(255, 20, 147, 0.9), inset 0 0 10px rgba(255, 105, 180, 0.35);
+    --neon-border: #ff2a9d;
+  }
+
+  /* CHẾ ĐỘ SÁNG (MẶC ĐỊNH): HỒNG BABY / HỒNG PHẤN NHẸ NHÀNG + TRONG SUỐT */
+  body.theme-light {
+    --bg: radial-gradient(circle at top left, #fff0f6 0%, #ffe0ec 48%, #ffd1e3 100%);
+    --bg-solid: #ffe6f0;
+    --card: rgba(255, 255, 255, 0.56);
+    --card-2: rgba(255, 238, 245, 0.66);
+    --header-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.74), rgba(255, 224, 237, 0.68));
+    --border: rgba(244, 63, 142, 0.28);
+    --accent: #d81b60;
+    --accent-dim: #ad1457;
+    --btn-secondary: #ec407a;
+    --text: #591132;
+    --muted: #8f2d56;
+    --green: #059669;
+    --red: #e11d48;
+    --input-border: rgba(216, 27, 96, 0.26);
+    --modal-bg: rgba(255, 245, 249, 0.94);
+    --status-bg: rgba(255, 255, 255, 0.62);
+    --row-border: rgba(216, 27, 96, 0.14);
+    --stat-color: #4a0d29;
+    --neon-glow: 0 0 18px 3px rgba(255, 20, 147, 0.85), inset 0 0 10px rgba(255, 105, 180, 0.3);
+    --neon-border: #ff1493;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background-color: var(--bg-solid);
+    background-image: var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 14px 84px;
+  }
+
+  .header, .status-bar, .card, .rate-box, .modal-box {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--header-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 15px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 28px rgba(216, 27, 96, 0.14);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.12rem;
+    color: var(--accent);
+    letter-spacing: 0.4px;
+  }
+  .brand p {
+    margin: 4px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  button, select, input {
+    font-family: inherit;
+    font-size: 0.86rem;
+    border-radius: 10px;
+    border: 1px solid var(--input-border);
+    background: var(--card-2);
+    color: var(--text);
+    padding: 9px 12px;
+    touch-action: manipulation;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, box-shadow 0.2s ease;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-pink {
+    background: linear-gradient(135deg, #ff5ca8, #d81b60);
+    color: #fff;
+    border: none;
+    box-shadow: 0 4px 12px rgba(216, 27, 96, 0.28);
+  }
+  .btn-rose {
+    background: linear-gradient(135deg, #f472b6, #db2777);
+    color: #fff;
+    border: none;
+  }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--input-border);
+    color: var(--text);
+  }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+  .btn-danger {
+    background: rgba(225, 29, 72, 0.14);
+    color: var(--red);
+    border-color: rgba(225, 29, 72, 0.35);
+  }
+
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: var(--status-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: rgba(255, 92, 168, 0.18);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 6px 22px rgba(173, 20, 87, 0.1);
+    margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 0.96rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--stat-color); margin: 4px 0; }
+  .stat-sub { font-size: 0.78rem; color: var(--muted); }
+
+  .rate-pills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .rate-box {
+    background: var(--card-2);
+    border: 1px solid var(--row-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .rate-box .code { font-weight: 700; color: var(--accent); font-size: 0.85rem; }
+  .rate-box .val { font-size: 1.02rem; font-weight: 700; margin-top: 4px; color: var(--stat-color); }
+  .rate-box .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td {
+    text-align: left;
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--row-border);
+    white-space: nowrap;
+  }
+  th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+  .pos { color: var(--green); font-weight: 600; }
+  .neg { color: var(--red); font-weight: 600; }
+
+  .progress-bg {
+    width: 100%; height: 8px; border-radius: 999px;
+    background: rgba(216, 27, 96, 0.14); overflow: hidden; margin: 6px 0;
+  }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #ff85b3, #e11d48); }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(36, 6, 21, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 440px;
+    background: var(--modal-bg);
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(136, 14, 79, 0.35);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .modal-head h3 { margin: 0; color: var(--accent); font-size: 1rem; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+  .form-group input, .form-group select { width: 100%; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+  #savingList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  /* HIỆU ỨNG CHỚP PHÁT SÁNG HỒNG NEON */
+  @keyframes amieeNeonPinkFlash {
+    0% {
+      box-shadow: 0 0 0 0 rgba(255, 20, 147, 0.95), inset 0 0 0 0 rgba(255, 105, 180, 0.5);
+      border-color: #ff1493;
+    }
+    45% {
+      box-shadow: 0 0 24px 5px rgba(255, 20, 147, 0.85), inset 0 0 12px rgba(255, 105, 180, 0.45);
+      border-color: #ff4da6;
+    }
+    100% {
+      box-shadow: none;
+    }
+  }
+  .live-flash-active {
+    animation: amieeNeonPinkFlash 1.1s ease-out;
+  }
+
+  #btnQuickSaveFloat {
+    position: fixed; bottom: 18px; right: 18px; z-index: 998;
+    background: linear-gradient(135deg, #ff4da6, #c2185b);
+    color: #fff; border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px; padding: 11px 18px;
+    font-weight: 700; font-size: 13px;
+    box-shadow: 0 8px 22px rgba(216, 27, 96, 0.4);
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  #btnQuickSaveFloat:active { transform: scale(0.95); }
+</style>
+</head>
+<body class="theme-light">
+
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <div>
+        <h1>SỔ TÀI CHÍNH CÁ NHÂN · AMIEE</h1>
+        <p>Tiền chủ đạo: <b>VND</b> · Ngoại tệ phụ: <b>MOP · HKD · USD · RMB</b></p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select id="displayCurrency" aria-label="Tiền tệ hiển thị">
+        <option value="VND" selected>Hiển thị: VND (Chủ đạo)</option>
+        <option value="MOP">Quy đổi: MOP (Ma Cao)</option>
+        <option value="HKD">Quy đổi: HKD (Hồng Kông)</option>
+        <option value="USD">Quy đổi: USD (Mỹ)</option>
+        <option value="RMB">Quy đổi: RMB (Nhân dân tệ)</option>
+      </select>
+      <button type="button" class="btn-ghost" id="btnToggleTheme">🌸 Sáng (Hồng phấn)</button>
+      <button type="button" class="btn-pink" id="btnRefreshAll">↻ Cập nhật Live</button>
+      <button type="button" class="btn-ghost" id="btnBackupModal">Sao lưu</button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div id="syncStatus">Trạng thái: Sẵn sàng · Dữ liệu lưu tự động trên thiết bị</div>
+    <div><span class="badge" id="rateSourceBadge">Tỉ giá: Đang tải...</span></div>
+  </div>
+
+  <!-- TỔNG QUAN 3 Ô -->
+  <div class="grid-3">
+    <div class="card" style="margin:0">
+      <div class="stat-label">Tổng Tài Sản Ròng (VND Chủ Đạo)</div>
+      <div class="stat-val" id="totalNetVnd">0 ₫</div>
+      <div class="stat-sub" id="totalNetAlt">≈ 0 MOP · 0 HKD · 0 USD</div>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="stat-label">Ngân Hàng & Tiền Mặt</div>
+      <div class="stat-val" id="totalCashVnd">0 ₫</div>
+      <div class="stat-sub" id="totalCashSub">VND & Ngoại tệ</div>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="stat-label">Tiết Kiệm Đa Tiền Tệ</div>
+      <div class="stat-val" id="totalSavingVnd">0 ₫</div>
+      <div class="stat-sub" id="totalSavingSub">MOP · HKD · USD · RMB · VND</div>
+    </div>
+  </div>
+
+  <!-- MỤC 1: TỈ GIÁ THẾ GIỚI & QUY ĐỔI NHANH -->
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">1. Tỉ Giá Thế Giới (Quy đổi về VND Chủ Đạo)</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-sm btn-rose" id="btnFetchRates">↻ Lấy tỉ giá Live</button>
+        <button type="button" class="btn-sm btn-ghost" id="btnEditRates">✎ Chỉnh tay tỉ giá</button>
+      </div>
+    </div>
+    <div class="rate-pills" id="rateCards"></div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--row-border);">
+      <span style="font-size:0.8rem; color:var(--muted);">Tính nhanh:</span>
+      <input type="number" id="convAmount" value="1000" style="width:120px;" />
+      <select id="convFrom">
+        <option value="MOP" selected>MOP (Ma Cao)</option>
+        <option value="HKD">HKD (Hồng Kông)</option>
+        <option value="USD">USD (Mỹ)</option>
+        <option value="RMB">RMB (TQ)</option>
+        <option value="VND">VND (Việt Nam)</option>
+      </select>
+      <span style="color:var(--accent); font-weight:700;">→</span>
+      <span id="convResult" style="font-weight:700; color:var(--stat-color);">0 ₫</span>
+    </div>
+  </div>
+
+  <!-- MỤC 2: QUỸ TIẾT KIỆM -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-head">
+      <h2 class="card-title">2. Quỹ Tiết Kiệm (VND, MOP, HKD, USD, RMB)</h2>
+      <button type="button" class="btn-sm btn-pink" id="btnAddSaving">+ Thêm quỹ</button>
+    </div>
+    <div id="savingSummaryPills" style="font-size:0.78rem; color:var(--accent); margin-bottom:10px;"></div>
+    <div id="savingList"></div>
+  </div>
+
+  <!-- MỤC 3: TÀI KHOẢN NGÂN HÀNG & VÍ -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-head">
+      <h2 class="card-title">3. Tài Khoản Ngân Hàng & Ví</h2>
+      <button type="button" class="btn-sm btn-pink" id="btnAddAccount">+ Thêm TK</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Tên TK</th><th>Loại tiền</th><th>Số dư gốc</th><th>Quy đổi VND</th><th></th></tr>
+        </thead>
+        <tbody id="accountBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MỤC 4: SỔ GIAO DỊCH -->
+  <div class="card" style="margin-top:14px;">
+    <div class="card-head">
+      <h2 class="card-title">4. Sổ Thu Chi & Giao Dịch</h2>
+      <button type="button" class="btn-sm btn-pink" id="btnAddTx">+ Ghi giao dịch</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Ngày</th><th>Loại</th><th>Hạng mục / Ghi chú</th><th>Số tiền</th><th>Quy đổi VND</th><th></th></tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CHỈNH TỈ GIÁ TAY -->
+<div class="modal-backdrop" id="modalRates">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Chỉnh Tỉ Giá Quy Đổi Ra VND</h3><button type="button" class="btn-sm btn-ghost" data-close="modalRates">✕</button></div>
+    <div class="form-group"><label>1 USD = ? VND</label><input type="number" id="inRateUSD" step="any" /></div>
+    <div class="form-group"><label>1 MOP (Ma Cao) = ? VND</label><input type="number" id="inRateMOP" step="any" /></div>
+    <div class="form-group"><label>1 HKD (Hồng Kông) = ? VND</label><input type="number" id="inRateHKD" step="any" /></div>
+    <div class="form-group"><label>1 RMB (Nhân dân tệ) = ? VND</label><input type="number" id="inRateRMB" step="any" /></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" data-close="modalRates">Hủy</button>
+      <button type="button" class="btn-pink" id="saveRatesBtn">Lưu tỉ giá</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: THÊM / SỬA QUỸ TIẾT KIỆM -->
+<div class="modal-backdrop" id="modalSaving">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="savingModalTitle">Thêm Quỹ Tiết Kiệm</h3><button type="button" class="btn-sm btn-ghost" data-close="modalSaving">✕</button></div>
+    <input type="hidden" id="savingEditId" />
+    <div class="form-group"><label>Tên quỹ tiết kiệm</label><input type="text" id="inSavName" placeholder="VD: Quỹ dự phòng, Sổ tiết kiệm VND..." /></div>
+    <div class="form-group"><label>Đơn vị tiền tệ</label>
+      <select id="inSavCur">
+        <option value="VND">VND (Việt Nam Đồng - Chủ đạo)</option>
+        <option value="MOP">MOP (Pataca Ma Cao)</option>
+        <option value="HKD">HKD (Đô la Hồng Kông)</option>
+        <option value="USD">USD (Đô la Mỹ)</option>
+        <option value="RMB">RMB (Nhân dân tệ)</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Số dư hiện có</label><input type="number" id="inSavBal" step="any" placeholder="0" /></div>
+    <div class="form-group"><label>Mục tiêu (tuỳ chọn)</label><input type="number" id="inSavGoal" step="any" placeholder="0" /></div>
+    <div class="form-group"><label>Ngân hàng / Ghi chú</label><input type="text" id="inSavNote" placeholder="Vietcombank / BNU Macau..." /></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" data-close="modalSaving">Hủy</button>
+      <button type="button" class="btn-pink" id="saveSavingBtn">Lưu quỹ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: THÊM / SỬA TÀI KHOẢN NGÂN HÀNG -->
+<div class="modal-backdrop" id="modalAccount">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="accModalTitle">Thêm Tài Khoản / Ví</h3><button type="button" class="btn-sm btn-ghost" data-close="modalAccount">✕</button></div>
+    <input type="hidden" id="accEditId" />
+    <div class="form-group"><label>Tên tài khoản / Ví</label><input type="text" id="inAccName" placeholder="VD: Vietcombank, BNU Macau, Tiền mặt..." /></div>
+    <div class="form-group"><label>Loại tiền tệ</label>
+      <select id="inAccCur">
+        <option value="VND">VND (Chủ đạo)</option>
+        <option value="MOP">MOP (Ma Cao)</option>
+        <option value="HKD">HKD (Hồng Kông)</option>
+        <option value="USD">USD (Mỹ)</option>
+        <option value="RMB">RMB (TQ)</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Số dư hiện tại</label><input type="number" id="inAccBal" step="any" placeholder="0" /></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" data-close="modalAccount">Hủy</button>
+      <button type="button" class="btn-pink" id="saveAccBtn">Lưu tài khoản</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: GHI GIAO DỊCH -->
+<div class="modal-backdrop" id="modalTx">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Ghi Giao Dịch Thu / Chi</h3><button type="button" class="btn-sm btn-ghost" data-close="modalTx">✕</button></div>
+    <div class="form-group"><label>Loại giao dịch</label>
+      <select id="inTxType">
+        <option value="income">Thu nhập (+)</option>
+        <option value="expense">Chi tiêu (-)</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Tài khoản áp dụng</label><select id="inTxAcc"></select></div>
+    <div class="form-group"><label>Số tiền (theo tiền tệ của tài khoản)</label><input type="number" id="inTxAmt" step="any" placeholder="500000" /></div>
+    <div class="form-group"><label>Nội dung / Hạng mục</label><input type="text" id="inTxNote" placeholder="VD: Thu nhập, Mua sắm, Ăn uống..." /></div>
+    <div class="form-group">
+      <label>Ngày giao dịch</label>
+      <input type="date" id="inTxDate" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" data-close="modalTx">Hủy</button>
+      <button type="button" class="btn-pink" id="saveTxBtn">Lưu giao dịch</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SAO LƯU & KHÔI PHỤC -->
+<div class="modal-backdrop" id="modalBackup">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Sao Lưu & Khôi Phục Dữ Liệu</h3><button type="button" class="btn-sm btn-ghost" data-close="modalBackup">✕</button></div>
+    <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">Dữ liệu được lưu tự động trong trình duyệt. Bạn có thể xuất file JSON dự phòng hoặc dán mã JSON để khôi phục.</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <button type="button" class="btn-pink" id="btnExportJson">⬇ Tải file JSON</button>
+      <button type="button" class="btn-rose" id="btnCopyJson">📋 Copy mã JSON</button>
+    </div>
+    <div class="form-group">
+      <label>Dán mã JSON hoặc chọn file .json để khôi phục:</label>
+      <input type="file" id="fileImportJson" accept=".json,application/json" style="margin-bottom:8px;" />
+      <textarea id="jsonArea" rows="5" style="width:100%; background:var(--card-2); color:var(--text); border:1px solid var(--input-border); border-radius:10px; padding:8px; font-size:0.75rem;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-danger" id="btnResetDemo">Khôi phục mặc định</button>
+      <button type="button" class="btn-pink" id="btnRestoreJson">Khôi phục từ JSON</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'AMIEE_FINANCE_VND_MAIN_V1';
+
+  const defaultData = {
+    displayCurrency: 'VND',
+    theme: 'light',
+    ratesToVnd: {
+      VND: 1,
+      USD: 25450,
+      MOP: 3175,
+      HKD: 3270,
+      RMB: 3510
+    },
+    rateUpdatedAt: 'Mặc định (bấm Lấy tỉ giá Live)',
+    accounts: [
+      { id: 'acc1', name: 'Vietcombank VND', currency: 'VND', balance: 150000000 },
+      { id: 'acc2', name: 'BNU Macau (MOP)', currency: 'MOP', balance: 18500 },
+      { id: 'acc3', name: 'Ví tiền mặt HKD', currency: 'HKD', balance: 6500 }
+    ],
+    savings: [
+      { id: 'sav1', name: 'Tiết kiệm VND dài hạn', currency: 'VND', balance: 300000000, goal: 500000000, note: 'Ngân hàng VN' },
+      { id: 'sav2', name: 'Quỹ dự phòng Macau', currency: 'MOP', balance: 25000, goal: 50000, note: 'BNU Macau' },
+      { id: 'sav3', name: 'Tiết kiệm HKD / USD', currency: 'HKD', balance: 15000, goal: 30000, note: 'Linh hoạt' }
+    ],
+    transactions: [
+      { id: 't1', date: new Date().toISOString().slice(0,10), type: 'income', accName: 'BNU Macau (MOP)', currency: 'MOP', amount: 4500, note: 'Thu nhập Amiee' },
+      { id: 't2', date: new Date().toISOString().slice(0,10), type: 'expense', accName: 'Vietcombank VND', currency: 'VND', amount: 1500000, note: 'Mua sắm & chi tiêu' }
+    ]
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(defaultData));
+      const parsed = JSON.parse(raw);
+      return Object.assign(JSON.parse(JSON.stringify(defaultData)), parsed);
+    } catch (e) {
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function applyTheme() {
+    const isLight = state.theme !== 'dark';
+    document.body.classList.toggle('theme-light', isLight);
+    const btn = document.getElementById('btnToggleTheme');
+    if (btn) btn.textContent = isLight ? '🌸 Sáng (Hồng phấn)' : '🌹 Tối (Hoa hồng)';
+  }
+
+  function toVnd(amount, currency) {
+    const r = Number(state.ratesToVnd[currency]) || 1;
+    return Number(amount || 0) * r;
+  }
+
+  function fromVnd(vndAmount, targetCur) {
+    const r = Number(state.ratesToVnd[targetCur]) || 1;
+    return Number(vndAmount || 0) / r;
+  }
+
+  function fmtCur(amount, cur) {
+    const n = Number(amount || 0);
+    if (cur === 'VND') {
+      return Math.round(n).toLocaleString('vi-VN') + ' ₫';
+    }
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur;
+  }
+
+  function fmtDisplay(vndAmount) {
+    const dc = state.displayCurrency || 'VND';
+    if (dc === 'VND') return fmtCur(vndAmount, 'VND');
+    return fmtCur(fromVnd(vndAmount, dc), dc) + ' (' + fmtCur(vndAmount, 'VND') + ')';
+  }
+
+  function setStatus(msg) {
+    const el = document.getElementById('syncStatus');
+    if (el) el.textContent = msg;
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) bg.classList.remove('open');
+    });
+  });
+
+  // RENDER ALL
+  function renderAll() {
+    applyTheme();
+    const displayCurEl = document.getElementById('displayCurrency');
+    if (displayCurEl) displayCurEl.value = state.displayCurrency || 'VND';
+
+    // Rates
+    const rateCards = document.getElementById('rateCards');
+    const curs = ['USD', 'MOP', 'HKD', 'RMB'];
+    if (rateCards) {
+      rateCards.innerHTML = curs.map(c => {
+        const v = Number(state.ratesToVnd[c] || 0);
+        return `<div class="rate-box">
+          <div class="code">1 ${c} → VND</div>
+          <div class="val">${Math.round(v).toLocaleString('vi-VN')} ₫</div>
+          <div class="sub">100 ${c} = ${Math.round(v*100).toLocaleString('vi-VN')} ₫</div>
+        </div>`;
+      }).join('');
+    }
+    const rateBadge = document.getElementById('rateSourceBadge');
+    if (rateBadge) rateBadge.textContent = state.rateUpdatedAt;
+    updateQuickConverter();
+
+    // Totals
+    let cashVnd = 0;
+    state.accounts.forEach(a => cashVnd += toVnd(a.balance, a.currency));
+
+    let savingVnd = 0;
+    const savByCur = {};
+    state.savings.forEach(s => {
+      savingVnd += toVnd(s.balance, s.currency);
+      savByCur[s.currency] = (savByCur[s.currency] || 0) + Number(s.balance || 0);
+    });
+
+    const netVnd = cashVnd + savingVnd;
+
+    document.getElementById('totalNetVnd').textContent = fmtDisplay(netVnd);
+    document.getElementById('totalNetAlt').textContent =
+      `≈ ${fmtCur(fromVnd(netVnd,'MOP'),'MOP')} · ${fmtCur(fromVnd(netVnd,'HKD'),'HKD')} · ${fmtCur(fromVnd(netVnd,'USD'),'USD')}`;
+    document.getElementById('totalCashVnd').textContent = fmtDisplay(cashVnd);
+    document.getElementById('totalSavingVnd').textContent = fmtDisplay(savingVnd);
+
+    // Saving summary pills
+    const pills = Object.keys(savByCur).map(k => `${fmtCur(savByCur[k], k)}`).join('  |  ');
+    document.getElementById('savingSummaryPills').textContent = pills ? ('Tổng theo từng loại tiền: ' + pills) : 'Chưa có quỹ tiết kiệm';
+
+    // Saving list
+    const savingList = document.getElementById('savingList');
+    savingList.innerHTML = state.savings.map(s => {
+      const vndVal = toVnd(s.balance, s.currency);
+      const pct = s.goal > 0 ? Math.min(100, Math.round((s.balance / s.goal) * 100)) : 0;
+      return `<div style="background:var(--card-2); border:1px solid var(--row-border); border-radius:12px; padding:10px 12px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong style="color:var(--stat-color);">${s.name}</strong> <span class="badge">${s.currency}</span>
+            <div style="font-size:0.75rem; color:var(--muted);">${s.note || ''}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700; color:var(--accent);">${fmtCur(s.balance, s.currency)}</div>
+            <div style="font-size:0.75rem; color:var(--muted);">≈ ${fmtCur(vndVal, 'VND')}</div>
+          </div>
+        </div>
+        ${s.goal > 0 ? `<div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:0.72rem; color:var(--muted);">Mục tiêu: ${fmtCur(s.goal, s.currency)} (${pct}%)</div>` : ''}
+        <div style="display:flex; gap:6px; margin-top:8px; justify-content:flex-end;">
+          <button type="button" class="btn-sm btn-ghost" onclick="window._editSaving('${s.id}')">Sửa / Nạp-Rút</button>
+          <button type="button" class="btn-sm btn-danger" onclick="window._delSaving('${s.id}')">Xóa</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Accounts table
+    document.getElementById('accountBody').innerHTML = state.accounts.map(a => `
+      <tr>
+        <td><strong>${a.name}</strong></td>
+        <td><span class="badge">${a.currency}</span></td>
+        <td>${fmtCur(a.balance, a.currency)}</td>
+        <td>${fmtCur(toVnd(a.balance, a.currency), 'VND')}</td>
+        <td>
+          <button type="button" class="btn-sm btn-ghost" onclick="window._editAcc('${a.id}')">Sửa</button>
+          <button type="button" class="btn-sm btn-danger" onclick="window._delAcc('${a.id}')">✕</button>
+        </td>
+      </tr>
+    `).join('');
+
+    // Transactions
+    document.getElementById('txBody').innerHTML = state.transactions.map(t => {
+      const isInc = t.type === 'income';
+      return `<tr>
+        <td>${t.date}</td>
+        <td class="${isInc ? 'pos' : 'neg'}">${isInc ? '+ Thu' : '- Chi'}</td>
+        <td>${t.note} <span style="color:var(--muted); font-size:0.75rem;">(${t.accName})</span></td>
+        <td class="${isInc ? 'pos' : 'neg'}">${isInc ? '+' : '-'}${fmtCur(t.amount, t.currency)}</td>
+        <td>${fmtCur(toVnd(t.amount, t.currency), 'VND')}</td>
+        <td><button type="button" class="btn-sm btn-danger" onclick="window._delTx('${t.id}')">✕</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function updateQuickConverter() {
+    const amtEl = document.getElementById('convAmount');
+    const curEl = document.getElementById('convFrom');
+    const resEl = document.getElementById('convResult');
+    if (!amtEl || !curEl || !resEl) return;
+    const amt = Number(amtEl.value || 0);
+    const cur = curEl.value;
+    const vnd = toVnd(amt, cur);
+    resEl.textContent =
+      `${fmtCur(vnd, 'VND')}  (≈ ${fmtCur(fromVnd(vnd,'MOP'),'MOP')} · ${fmtCur(fromVnd(vnd,'HKD'),'HKD')} · ${fmtCur(fromVnd(vnd,'USD'),'USD')})`;
+  }
+
+  document.getElementById('convAmount').addEventListener('input', updateQuickConverter);
+  document.getElementById('convFrom').addEventListener('change', updateQuickConverter);
+
+  document.getElementById('displayCurrency').addEventListener('change', (e) => {
+    state.displayCurrency = e.target.value;
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('btnToggleTheme').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState();
+    applyTheme();
+  });
+
+  // LIVE FETCH: RATES
+  async function fetchLiveRates(shouldRender = true) {
+    const endpoints = [
+      'https://er-api.com',
+      'https://exchangerate-api.com'
+    ];
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const r = data.rates || data.conversion_rates;
+        if (r && r.VND) {
+          const usdToVnd = Number(r.VND);
+          state.ratesToVnd.USD = Math.round(usdToVnd);
+          if (r.MOP) state.ratesToVnd.MOP = Math.round(usdToVnd / Number(r.MOP));
+          if (r.HKD) state.ratesToVnd.HKD = Math.round(usdToVnd / Number(r.HKD));
+          if (r.CNY) state.ratesToVnd.RMB = Math.round(usdToVnd / Number(r.CNY));
+          const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          state.rateUpdatedAt = 'Live lúc ' + now;
+          saveState();
+          if (shouldRender) renderAll();
+          return true;
+        }
+      } catch (e) {}
+    }
+    return false;
+  }
+
+  function triggerLiveFlash() {
+    document.querySelectorAll('.header, .status-bar, .card, .rate-box, #amiee-cal-section, table').forEach(el => {
+      if (el.closest('.modal-backdrop')) return;
+      el.classList.remove('live-flash-active');
+      void el.offsetWidth;
+      el.classList.add('live-flash-active');
+    });
+  }
+
+  function saveToIndexedDB(dataObj) {
+    try {
+      const req = indexedDB.open('AmieeFinanceDB', 1);
+      req.onupgradeneeded = (e) => { e.target.result.createObjectStore('backupStore'); };
+      req.onsuccess = (e) => {
+        const tx = e.target.result.transaction('backupStore', 'readwrite');
+        tx.objectStore('backupStore').put(JSON.stringify(dataObj), 'latestState');
+      };
+    } catch (err) {}
+  }
+
+  async function runSyncAndFlashCycle() {
+    try {
+      await fetchLiveRates(false);
+      saveState();
+      saveToIndexedDB(state);
+      renderAll();
+      triggerLiveFlash();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  document.getElementById('btnFetchRates')?.addEventListener('click', () => {
+    triggerLiveFlash();
+    fetchLiveRates(true);
+  });
+
+  // EDIT RATES MODAL
+  document.getElementById('btnEditRates').addEventListener('click', () => {
+    document.getElementById('inRateUSD').value = state.ratesToVnd.USD;
+    document.getElementById('inRateMOP').value = state.ratesToVnd.MOP;
+    document.getElementById('inRateHKD').value = state.ratesToVnd.HKD;
+    document.getElementById('inRateRMB').value = state.ratesToVnd.RMB;
+    openModal('modalRates');
+  });
+  document.getElementById('saveRatesBtn').addEventListener('click', () => {
+    state.ratesToVnd.USD = Number(document.getElementById('inRateUSD').value) || state.ratesToVnd.USD;
+    state.ratesToVnd.MOP = Number(document.getElementById('inRateMOP').value) || state.ratesToVnd.MOP;
+    state.ratesToVnd.HKD = Number(document.getElementById('inRateHKD').value) || state.ratesToVnd.HKD;
+    state.ratesToVnd.RMB = Number(document.getElementById('inRateRMB').value) || state.ratesToVnd.RMB;
+    state.rateUpdatedAt = 'Chỉnh tay lúc ' + new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+    saveState();
+    renderAll();
+    closeModal('modalRates');
+  });
+
+  // SAVING CRUD
+  document.getElementById('btnAddSaving').addEventListener('click', () => {
+    document.getElementById('savingModalTitle').textContent = 'Thêm Quỹ Tiết Kiệm';
+    document.getElementById('savingEditId').value = '';
+    document.getElementById('inSavName').value = '';
+    document.getElementById('inSavCur').value = 'VND';
+    document.getElementById('inSavBal').value = '';
+    document.getElementById('inSavGoal').value = '';
+    document.getElementById('inSavNote').value = '';
+    openModal('modalSaving');
+  });
+  window._editSaving = (id) => {
+    const s = state.savings.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('savingModalTitle').textContent = 'Sửa Quỹ Tiết Kiệm';
+    document.getElementById('savingEditId').value = s.id;
+    document.getElementById('inSavName').value = s.name;
+    document.getElementById('inSavCur').value = s.currency;
+    document.getElementById('inSavBal').value = s.balance;
+    document.getElementById('inSavGoal').value = s.goal || 0;
+    document.getElementById('inSavNote').value = s.note || '';
+    openModal('modalSaving');
+  };
+  window._delSaving = (id) => {
+    state.savings = state.savings.filter(x => x.id !== id);
+    saveState(); renderAll();
+  };
+  document.getElementById('saveSavingBtn').addEventListener('click', () => {
+    const id = document.getElementById('savingEditId').value;
+    const item = {
+      id: id || ('sav_' + Date.now()),
+      name: document.getElementById('inSavName').value.trim() || 'Quỹ tiết kiệm',
+      currency: document.getElementById('inSavCur').value,
+      balance: Number(document.getElementById('inSavBal').value || 0),
+      goal: Number(document.getElementById('inSavGoal').value || 0),
+      note: document.getElementById('inSavNote').value.trim()
+    };
+    if (id) {
+      const idx = state.savings.findIndex(x => x.id === id);
+      if (idx >= 0) state.savings[idx] = item;
+    } else {
+      state.savings.push(item);
+    }
+    saveState(); renderAll(); closeModal('modalSaving');
+  });
+
+  // ACCOUNT CRUD
+  document.getElementById('btnAddAccount').addEventListener('click', () => {
+    document.getElementById('accModalTitle').textContent = 'Thêm Tài Khoản / Ví';
+    document.getElementById('accEditId').value = '';
+    document.getElementById('inAccName').value = '';
+    document.getElementById('inAccCur').value = 'VND';
+    document.getElementById('inAccBal').value = '';
+    openModal('modalAccount');
+  });
+  window._editAcc = (id) => {
+    const a = state.accounts.find(x => x.id === id);
+    if (!a) return;
+    document.getElementById('accModalTitle').textContent = 'Sửa Tài Khoản';
+    document.getElementById('accEditId').value = a.id;
+    document.getElementById('inAccName').value = a.name;
+    document.getElementById('inAccCur').value = a.currency;
+    document.getElementById('inAccBal').value = a.balance;
+    openModal('modalAccount');
+  };
+  window._delAcc = (id) => {
+    state.accounts = state.accounts.filter(x => x.id !== id);
+    saveState(); renderAll();
+  };
+  document.getElementById('saveAccBtn').addEventListener('click', () => {
+    const id = document.getElementById('accEditId').value;
+    const item = {
+      id: id || ('acc_' + Date.now()),
+      name: document.getElementById('inAccName').value.trim() || 'Tài khoản',
+      currency: document.getElementById('inAccCur').value,
+      balance: Number(document.getElementById('inAccBal').value || 0)
+    };
+    if (id) {
+      const idx = state.accounts.findIndex(x => x.id === id);
+      if (idx >= 0) state.accounts[idx] = item;
+    } else {
+      state.accounts.push(item);
+    }
+    saveState(); renderAll(); closeModal('modalAccount');
+  });
+
+  // TX CRUD
+  const getLocalTodayISO = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  document.getElementById('btnAddTx').addEventListener('click', () => {
+    const sel = document.getElementById('inTxAcc');
+    sel.innerHTML = state.accounts.map(a => `<option value="${a.id}">${a.name} (${a.currency})</option>`).join('');
+    document.getElementById('inTxAmt').value = '';
+    document.getElementById('inTxNote').value = '';
+    const dateEl = document.getElementById('inTxDate');
+    if (dateEl) dateEl.value = getLocalTodayISO();
+    openModal('modalTx');
+  });
+
+  document.getElementById('saveTxBtn').addEventListener('click', () => {
+    const accId = document.getElementById('inTxAcc').value;
+    const acc = state.accounts.find(a => a.id === accId) || state.accounts[0];
+    const type = document.getElementById('inTxType').value;
+    const amt = Number(document.getElementById('inTxAmt').value || 0);
+    const pickedDate = document.getElementById('inTxDate')?.value || getLocalTodayISO();
+    if (acc && amt > 0) {
+      acc.balance = Number(acc.balance) + (type === 'income' ? amt : -amt);
+      state.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        date: pickedDate,
+        type,
+        accName: acc.name,
+        currency: acc.currency,
+        amount: amt,
+        note: document.getElementById('inTxNote').value.trim() || (type === 'income' ? 'Thu nhập' : 'Chi tiêu')
+      });
+      saveState();
+      renderAll();
+    }
+    closeModal('modalTx');
+  });
+
+  window._delTx = (id) => {
+    const tx = state.transactions.find(x => x.id === id);
+    if (tx) {
+      const acc = state.accounts.find(a => a.name === tx.accName && a.currency === tx.currency)
+        || state.accounts.find(a => a.name === tx.accName);
+      if (acc) {
+        const amt = Number(tx.amount || 0);
+        acc.balance = Number(acc.balance || 0) + (tx.type === 'income' ? -amt : amt);
+      }
+    }
+    state.transactions = state.transactions.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+  };
+
+  // BACKUP & RESTORE
+  document.getElementBy
