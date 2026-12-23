@@ -7,6 +7,45 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Amiee Finance" />
 <title>Sổ Tài Chính Cá Nhân - Amiee</title>
+  <script>
+(function() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 180;
+  const ctx = c.getContext('2d');
+  // Nền hồng gradient
+  const g = ctx.createLinearGradient(0, 0, 180, 180);
+  g.addColorStop(0, '#ff85b3');
+  g.addColorStop(1, '#d81b60');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 180, 180);
+  // Tai mèo
+  ctx.fillStyle = '#fff5f8';
+  ctx.beginPath(); ctx.moveTo(42, 75); ctx.lineTo(50, 32); ctx.lineTo(80, 58); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(138, 75); ctx.lineTo(130, 32); ctx.lineTo(100, 58); ctx.fill();
+  // Mặt mèo
+  ctx.beginPath(); ctx.ellipse(90, 98, 54, 46, 0, 0, Math.PI * 2); ctx.fill();
+  // Má hồng
+  ctx.fillStyle = '#ff9ebb';
+  ctx.beginPath(); ctx.arc(58, 106, 9, 0, Math.PI * 2); ctx.arc(122, 106, 9, 0, Math.PI * 2); ctx.fill();
+  // Mắt & Miệng cười
+  ctx.strokeStyle = '#591132'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(70, 92, 7, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(110, 92, 7, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(83, 108, 7, 0, Math.PI); ctx.arc(97, 108, 7, 0, Math.PI); ctx.stroke();
+  // Râu mèo
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(28, 96); ctx.lineTo(46, 100); ctx.moveTo(28, 110); ctx.lineTo(46, 108);
+  ctx.moveTo(152, 96); ctx.lineTo(134, 100); ctx.moveTo(152, 110); ctx.lineTo(134, 108); ctx.stroke();
+
+  const url = c.toDataURL('image/png');
+  ['apple-touch-icon', 'icon'].forEach(rel => {
+    const link = document.createElement('link');
+    link.rel = rel; link.href = url;
+    document.head.appendChild(link);
+  });
+})();
+</script>
+
 <style>
   /* CHẾ ĐỘ TỐI: TÍM OMBRE + TRONG SUỐT */
   :root {
