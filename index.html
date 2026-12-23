@@ -998,4 +998,291 @@
   };
 
   // BACKUP & RESTORE
-  document.getElementBy
+  document.getElementById('btnBackupModal').addEventListener('click', () => {
+    document.getElementById('jsonArea').value = JSON.stringify(state, null, 2);
+    openModal('modalBackup');
+  });
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'amiee-tai-chinh-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById('btnCopyJson').addEventListener('click', async () => {
+    const txt = document.getElementById('jsonArea').value;
+    try {
+      await navigator.clipboard.writeText(txt);
+      setStatus('Đã sao chép mã sao lưu JSON vào bộ nhớ tạm.');
+    } catch (e) {
+      document.getElementById('jsonArea').select();
+      document.execCommand('copy');
+      setStatus('Đã chọn & sao chép mã JSON.');
+    }
+  });
+  document.getElementById('fileImportJson').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { document.getElementById('jsonArea').value = reader.result; };
+    reader.readAsText(file);
+  });
+  document.getElementById('btnRestoreJson').addEventListener('click', () => {
+    try {
+      const parsed = JSON.parse(document.getElementById('jsonArea').value);
+      state = Object.assign(JSON.parse(JSON.stringify(defaultData)), parsed);
+      saveState(); renderAll(); closeModal('modalBackup');
+      setStatus('Đã khôi phục dữ liệu từ JSON thành công.');
+    } catch (e) {
+      alert('Mã JSON không hợp lệ, vui lòng kiểm tra lại.');
+    }
+  });
+  document.getElementById('btnResetDemo').addEventListener('click', () => {
+    state = JSON.parse(JSON.stringify(defaultData));
+    saveState(); renderAll(); closeModal('modalBackup');
+    setStatus('Đã đặt lại dữ liệu mặc định.');
+  });
+
+  document.addEventListener('click', () => {
+    setTimeout(() => { saveState(); saveToIndexedDB(state); }, 150);
+  });
+
+  const quickSaveBtn = document.createElement('button');
+  quickSaveBtn.id = 'btnQuickSaveFloat';
+  quickSaveBtn.innerHTML = '💾 Lưu ngay';
+  quickSaveBtn.addEventListener('click', () => {
+    saveState(); saveToIndexedDB(state);
+    quickSaveBtn.innerHTML = '✅ Đã lưu an toàn!';
+    setStatus('Đã lưu toàn bộ số liệu vào bộ nhớ thiết bị lúc ' + new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit', second:'2-digit'}));
+    setTimeout(() => { quickSaveBtn.innerHTML = '💾 Lưu ngay'; }, 2000);
+  });
+  document.body.appendChild(quickSaveBtn);
+
+  window.__amieeRunLiveSync = runSyncAndFlashCycle;
+
+  renderAll();
+  fetchLiveRates(true);
+})();
+</script>
+
+<script>
+(function(){
+  const now0 = new Date();
+  let calYear = now0.getFullYear(), calMonth = now0.getMonth(), calCurrency = 'ALL';
+  let selectedDateStr = `${now0.getFullYear()}-${String(now0.getMonth()+1).padStart(2,'0')}-${String(now0.getDate()).padStart(2,'0')}`;
+
+  const fmtAmt = (n, c) => c === 'VND'
+    ? Math.round(n).toLocaleString('vi-VN') + ' đ'
+    : Number(n.toFixed(2)).toLocaleString('en-US', {maximumFractionDigits:2}) + ' ' + c;
+
+  const fmtCompact = (n, c) => {
+    const a = Math.abs(n), s = n > 0 ? '+' : (n < 0 ? '-' : '');
+    if (c === 'VND' || !c) {
+      if (a >= 1e6) return s + (a/1e6).toFixed(2).replace(/\.?0+$/, '') + 'tr';
+      if (a >= 1e3) return s + Math.round(a/1e3) + 'k';
+      return s + Math.round(a).toLocaleString('vi-VN') + 'đ';
+    }
+    return a >= 1e6 ? s + (a/1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'
+      : a >= 1e3 ? s + (a/1e3).toFixed(1).replace(/\.0$/, '') + 'K'
+      : s + a.toFixed(0);
+  };
+
+  const parseDateISO = s => {
+    const m = String(s||'').match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    return m ? `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}` : '';
+  };
+
+  const parseNum = t => {
+    const s = String(t||'').trim().replace(/[^\d.,-]/g, '');
+    if (!s) return 0;
+    const norm = /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s.replace(/,/g, '');
+    const n = Number(norm);
+    return Number.isFinite(n) ? Math.abs(n) : 0;
+  };
+
+  const detectCur = t => /\bMOP\b/i.test(t) ? 'MOP'
+    : /\bHKD\b/i.test(t) ? 'HKD'
+    : /\bUSD\b/i.test(t) ? 'USD'
+    : /\b(RMB|CNY)\b/i.test(t) ? 'RMB'
+    : 'VND';
+
+  const findSec4 = () => Array.from(document.querySelectorAll('.card-title,h2,h3,div'))
+    .find(n => n.children.length === 0 && /4\.\s*Sổ Thu Chi/i.test(n.textContent||''))?.closest('.card') || null;
+
+  const getTxs = () => {
+    const out = [];
+    (findSec4() || document).querySelectorAll('tr').forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      if (tds.length < 4) return;
+      const date = parseDateISO(tds[0].textContent);
+      if (!date) return;
+      const type = /chi|expense|-/i.test(tds[1].textContent||'') ? 'chi' : 'thu';
+      const note = (tds[2].textContent||'').trim();
+      const amtTxt = (tds[3].textContent||'').trim();
+      out.push({
+        date, type, note,
+        cur: detectCur(amtTxt),
+        rawAmt: parseNum(amtTxt),
+        vndAmt: parseNum(tds[tds.length-2]?.textContent||'')
+      });
+    });
+    return out;
+  };
+
+  function ensureSec5() {
+    let sec = document.getElementById('amiee-cal-section');
+    if (sec) return sec;
+    const sec4 = findSec4();
+    sec = document.createElement('div');
+    sec.id = 'amiee-cal-section';
+    sec.className = 'card';
+    sec.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;"><h3 style="margin:0;color:var(--accent);font-size:0.96rem;">5. Tổng Kết Thu Chi Theo Lịch</h3><div style="display:flex;gap:6px;flex-wrap:wrap;"><select id="calCurrencySelect"><option value="ALL">Tất cả (VNĐ)</option><option value="VND">VNĐ</option><option value="MOP">MOP</option><option value="HKD">HKD</option><option value="USD">USD</option><option value="RMB">RMB</option></select><button type="button" id="calPrevBtn">‹</button><input type="month" id="calMonthPicker"/><button type="button" id="calNextBtn">›</button></div></div><div id="calMonthStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;"></div><div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;"></div><div id="calWeekSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;"></div><div id="calDetailBox" style="display:none;margin-top:10px;padding:8px;border:1px solid var(--border);border-radius:10px;font-size:12px;"></div>`;
+    if (sec4?.parentNode) sec4.parentNode.insertBefore(sec, sec4.nextSibling);
+    else document.body.appendChild(sec);
+    return sec;
+  }
+
+  function renderCal() {
+    ensureSec5();
+    const mm = String(calMonth+1).padStart(2,'0');
+    const cur = calCurrency === 'ALL' ? 'VND' : calCurrency;
+    const dayMap = {};
+    let mIn = 0, mOut = 0;
+
+    getTxs().forEach(tx => {
+      if (!tx.date.startsWith(`${calYear}-${mm}-`)) return;
+      const amt = calCurrency === 'ALL' ? (tx.vndAmt || tx.rawAmt) : (tx.cur === calCurrency ? tx.rawAmt : 0);
+      if (calCurrency !== 'ALL' && tx.cur !== calCurrency) return;
+      dayMap[tx.date] = dayMap[tx.date] || {inAmt:0, outAmt:0, items:[]};
+      if (tx.type === 'chi') { dayMap[tx.date].outAmt += amt; mOut += amt; }
+      else { dayMap[tx.date].inAmt += amt; mIn += amt; }
+      dayMap[tx.date].items.push({...tx, amt});
+    });
+
+    const netM = mIn - mOut;
+    document.getElementById('calMonthStats').innerHTML =
+      `<div class="rate-box"><div>Thu (${mm}/${calYear})</div><div class="pos">+${fmtAmt(mIn,cur)}</div></div>` +
+      `<div class="rate-box"><div>Chi (${mm}/${calYear})</div><div class="neg">-${fmtAmt(mOut,cur)}</div></div>` +
+      `<div class="rate-box"><div>Ròng tháng</div><div class="${netM>=0?'pos':'neg'}">${netM>=0?'+':''}${fmtAmt(netM,cur)}</div></div>`;
+
+    const first = new Date(calYear, calMonth, 1).getDay();
+    const days = new Date(calYear, calMonth+1, 0).getDate();
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < first; i++) grid.innerHTML += '<div></div>';
+
+    const weeks = [];
+    for (let d = 1; d <= days; d++) {
+      const ds = `${calYear}-${mm}-${String(d).padStart(2,'0')}`;
+      const info = dayMap[ds] || {inAmt:0, outAmt:0, items:[]};
+      const net = info.inAmt - info.outAmt;
+      const w = Math.floor((first + d - 1) / 7);
+      weeks[w] = weeks[w] || {inAmt:0, outAmt:0};
+      weeks[w].inAmt += info.inAmt;
+      weeks[w].outAmt += info.outAmt;
+
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = 'flex-direction:column;padding:6px 4px;min-height:54px;border-color:' + (ds === selectedDateStr ? 'var(--accent)' : 'var(--row-border)');
+      b.innerHTML = `<b>${d}</b>` + (info.items.length ? `<span class="${net>=0?'pos':'neg'}" style="font-size:10px;">${fmtCompact(net,cur)}</span>` : '');
+      b.onclick = () => { selectedDateStr = ds; renderCal(); };
+      grid.appendChild(b);
+    }
+
+    document.getElementById('calWeekSummary').innerHTML = weeks.map((w, i) => {
+      const wn = w.inAmt - w.outAmt;
+      return `<div class="rate-box"><b>Tuần ${i+1}:</b> <span class="${wn>=0?'pos':'neg'}">${wn>=0?'+':''}${fmtAmt(wn,cur)}</span></div>`;
+    }).join('');
+
+    const sel = document.getElementById('calCurrencySelect');
+    if (sel) { sel.value = calCurrency; sel.onchange = e => { calCurrency = e.target.value; renderCal(); }; }
+    document.getElementById('calPrevBtn').onclick = () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCal(); };
+    document.getElementById('calNextBtn').onclick = () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCal(); };
+    const pk = document.getElementById('calMonthPicker');
+    if (pk) {
+      pk.value = `${calYear}-${mm}`;
+      pk.onchange = e => {
+        const [y, m] = (e.target.value||'').split('-').map(Number);
+        if (y && m) { calYear = y; calMonth = m - 1; renderCal(); }
+      };
+    }
+
+    const box = document.getElementById('calDetailBox');
+    if (selectedDateStr.startsWith(`${calYear}-${mm}-`)) {
+      const info = dayMap[selectedDateStr] || {items:[]};
+      box.style.display = 'block';
+      box.innerHTML = info.items.length
+        ? info.items.map(t => `<div>${t.type==='chi'?'-':'+'} ${t.note}: <b>${fmtAmt(t.amt,cur)}</b></div>`).join('')
+        : `Ngày ${selectedDateStr}: Chưa có giao dịch.`;
+    } else {
+      box.style.display = 'none';
+    }
+  }
+
+  window.renderAmieeCalendar = renderCal;
+  renderCal();
+  new MutationObserver(() => {
+    clearTimeout(window.__calT);
+    window.__calT = setTimeout(renderCal, 150);
+  }).observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+
+<script>
+(function(){
+  const TICK = 60000;
+  const btn = document.getElementById('btnRefreshAll');
+
+  function flashAll() {
+    const glow = '0 0 22px 5px rgba(255, 20, 147, 0.95), inset 0 0 12px rgba(255, 105, 180, 0.45)';
+    const border = '#ff1493';
+    document.querySelectorAll('.header,.status-bar,.card,.rate-box,#amiee-cal-section').forEach(el => {
+      if (el.closest('.modal-backdrop')) return;
+      el.style.transition = 'box-shadow .16s ease-out,border-color .16s ease-out';
+      el.style.boxShadow = glow;
+      el.style.borderColor = border;
+      clearTimeout(el.__ft);
+      el.__ft = setTimeout(() => {
+        el.style.transition = 'box-shadow .48s ease-in,border-color .48s ease-in';
+        el.style.boxShadow = '';
+        el.style.borderColor = '';
+      }, 360);
+    });
+  }
+
+  async function sync(label, silent = false) {
+    if (silent && document.hidden) return;
+    try { flashAll(); } catch (e) {}
+    try {
+      if (typeof window.__amieeRunLiveSync === 'function') {
+        await Promise.race([
+          window.__amieeRunLiveSync(),
+          new Promise(r => setTimeout(r, 8000))
+        ]);
+      } else {
+        document.getElementById('btnFetchRates')?.click?.();
+      }
+      window.renderAmieeCalendar?.();
+      const st = document.getElementById('syncStatus');
+      if (st) st.textContent = `${label} lúc ${new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit', second:'2-digit'})}`;
+    } catch (e) { console.error(e); }
+  }
+
+  if (btn && !btn.dataset.bound) {
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      try { flashAll(); } catch (e) {}
+      sync('Đã cập nhật Live thủ công');
+    });
+  }
+
+  clearInterval(window.__amieeAutoRefreshTimer);
+  window.__amieeAutoRefreshTimer = setInterval(() => sync('Tự động cập nhật Live (1 phút/lần)', true), TICK);
+})();
+</script>
+</body>
+</html>
